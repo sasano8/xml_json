@@ -135,12 +135,16 @@ total(cart, tax=0.08)
 ## 9. ノードは第一級の値
 
 ```
-n = item("りんご", price(120), id="7", lang="ja")
+n = node("item", "りんご", node("price", 120), id="7", lang="ja")
 
 n.tag                   # "item"
 wrap(n)                 # 引数として渡す
-copy = item(***n)       # 同じ children と attrs で、新しいノードを作る
+copy = node(n.tag, ***n)    # 同じ tag、children、attrs で、新しいノードを作る
 ```
+
+`node(tag, ...)` は、tag を文字列で指定してノードを作るリファレンス実装の関数です。
+`item` にノード型のクラスを束縛しておけば、`item("りんご", id="7")` とも書けます。
+定義されていない名前を呼ぶとエラーになります。
 
 ## 10. タプルの展開 `*`
 
@@ -321,10 +325,10 @@ def first_negative(xs) {
     null
 }
 
-n = 10
 for(count()) do { _ =>
-    if(n <= 0) { break }
-    n = n - 1
+    line = read()
+    if(line == null) { break }
+    print(line)
 }
 
 for(range(3)) do { i => print(i) }      # 0, 1, 2
@@ -334,6 +338,7 @@ for(range(3)) do { i => print(i) }      # 0, 1, 2
 `if` のブロックは素通りします。
 `loop` や `while` はなく、無限の繰り返しは `count()` を `for` で回して書きます。
 要素を使わないときも `_ =>` で受け取ります。
+ブロックの中の代入（`line = read()`）は、そのブロックのローカル変数を作ります。外側の変数は書き換わりません。
 
 ## 22. 組み合わせ：XML の注文データを集計する
 
