@@ -9,7 +9,7 @@ class Node:
     tag: str                    # 何であるか
     args: tuple[Any, ...]       # 位置部分 ＝ children
     kwargs: dict[str, Any]      # 名前部分 ＝ attrs
-    meta: dict[str, Any]        # アノテーション。意味を持たない
+    meta: Params                # アノテーション。意味を持たない。第1引数（説明）は kwargs の doc に入れる
 ```
 
 | 要素 | 役割 | `***` で出るか | `****` で出るか |
@@ -164,5 +164,5 @@ attrs の値をたどらないため、`{"a": {"b": 1}}` の内側の dict は�
 | JsonML | `["number", "42"]` | 同上 |
 | JsonLogic | `42` | 同上 |
 
-meta を表せないフォーマット（XML など）では、名前空間付きの属性（`meta:help="..."`）に写します。
+meta を表せないフォーマット（XML など）では、名前空間付きの属性（`meta:doc="..."`）に写します。
 写せない情報がある場合の方針（例外、警告、拡張表現）は、アダプターごとに明記します。

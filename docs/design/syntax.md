@@ -13,6 +13,7 @@
 
 アノテーションの meta は、表記の都合で attrs の中に `"@meta"` として書きます。
 データモデルでは attrs とは別の欄に持ちます。
+`"@meta"` の中は、キーワード引数を dict で書き、説明は `"doc"`、2つ目以降の位置引数は `"*"` の配列に入れます。
 
 構文から生まれるノードの tag には、名前空間 `jsl:` を付けます（後述の「名前空間」を参照）。
 
@@ -137,22 +138,58 @@ limit           # ["jsl:var", {}, "limit"]
 評価や展開には影響しません。ドキュメントや CLI の生成などに使います。
 
 ```
-port: int = 5432  @(help="ポート番号", env="DB_PORT")
+port: int = 5432  @("ポート番号", env="DB_PORT")
 
-@(deprecated=true)
+@("代わりに timeout_ms を使う", deprecated=true)
 timeout: float = 3.0
 ```
 
 ```
 ["jsl:declare", {"name": "port", "type": "int",
-                 "@meta": {"help": "ポート番号", "env": "DB_PORT"}}, 5432]
+                 "@meta": {"doc": "ポート番号", "env": "DB_PORT"}}, 5432]
 ["jsl:declare", {"name": "timeout", "type": "float",
-                 "@meta": {"deprecated": true}}, 3.0]
+                 "@meta": {"doc": "代わりに timeout_ms を使う", "deprecated": true}}, 3.0]
 ```
 
 - 文末の `@(...)` は、その文全体に付く。優先順位は最低
 - 部分式に付けたいときは括弧で囲む：`(10 @(unit="m")) + 2`
 - 行頭の `@(...)` は、次の宣言（変数、`def`）に付く
+
+### 引数の並び
+
+`@(...)` の中は、関数呼び出しの括弧の中と同じ文法です。位置引数もキーワード引数も書けます。
+
+- **第1引数は説明**で、meta の `doc` に入る。`@(doc="...")` と書いても同じ
+- 2つ目以降の位置引数とキーワード引数は、そのまま meta に入る
+- 説明を書かずに位置引数を渡すときは、第1引数を `null` にする：`@(null, range(0, 10))`
+
+```
+port: int = 5432 @("ポート番号", range(1, 65535), env="DB_PORT")
+```
+
+```
+["jsl:declare", {"name": "port", "type": "int",
+                 "@meta": {"doc": "ポート番号", "*": [["range", {}, 1, 65535]],
+                           "env": "DB_PORT"}}, 5432]
+```
+
+説明を基本構文で書けるので、Python の `x: Annotated[int, Doc("...")] = 1` は `x: int = 1 @("...")` と書けます。
+
+### 引数と戻り値への付け方
+
+```
+@("データベースに接続する")
+def connect(
+    host: str = "localhost" @("接続先のホスト名"),
+    port: int = 5432        @("ポート番号", env="DB_PORT"),
+) -> bool @("接続できたら true") {
+    ...
+}
+```
+
+- 引数リストの中の `@(...)` は、その引数に付く。既定値の式ではなく、引数そのものに付く
+- `-> 型 @(...)` は、戻り値に付く。meta は `jsl:def` の attrs の `returns_meta` に入る
+- ラムダと節の引数にも同じ規則で付けられる
 
 ## 関数呼び出しとノード
 
