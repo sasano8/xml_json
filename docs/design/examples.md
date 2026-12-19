@@ -18,10 +18,10 @@ JsonLogic や JSON AST をそのまま貼り付けて読めます。
 
 ```
 # データベースの接続設定
-host: str = "localhost"  @(help="接続先ホスト")
-port: int = 5432         @(help="ポート番号", env="DB_PORT")
+host: str = "localhost"  @("接続先ホスト")
+port: int = 5432         @("ポート番号", env="DB_PORT")
 
-@(deprecated=true, help="代わりに timeout_ms を使う")
+@("代わりに timeout_ms を使う", deprecated=true)
 timeout: float = 3.0
 
 timeout_ms: int = 3000
@@ -29,10 +29,10 @@ timeout_ms: int = 3000
 
 ```
 ["jsl:declare", {"name": "port", "type": "int",
-                 "@meta": {"help": "ポート番号", "env": "DB_PORT"}}, 5432]
+                 "@meta": {"doc": "ポート番号", "env": "DB_PORT"}}, 5432]
 ```
 
-meta は評価に影響しません。ヘルプや環境変数の対応表を作るときに読み取ります。
+`@(...)` の第1引数は説明で、meta の `doc` に入ります。meta は評価に影響しません。ヘルプや環境変数の対応表を作るときに読み取ります。
 
 ## 3. 呼び出しとノード（XML との対応）
 
@@ -348,7 +348,7 @@ for(range(3)) do { i => print(i) }      # 0, 1, 2
 # </order>
 # （要素間の空白テキストは、アダプターが読み込み時に取り除くものとする）
 
-_, *items, id, **_ = ****order        @(help="注文を分解する")
+_, *items, id, **_ = ****order        @("注文を分解する")
 
 def line_total(n: Node) -> int {
     _, sku, qty, price, **_ = ****n
